@@ -1,0 +1,52 @@
+{
+  "name": "archive",
+  "groupId": "org.jahia.se.modules",
+  "title": "Archive Content",
+  "description": "store/description.md",
+  "license": "MIT",
+  "author": "Jahia Solutions Group",
+  "authorUrl": "https://www.jahia.com",
+  "requiredVersion": "8.2.0.0",
+  "versions": [
+    {
+      "version": "1.2.2",
+      "artifact": "https://github.com/Jahia/archive/releases/download/1_2_2/archive-1.2.2.jar",
+      "sha256": "420913b5ec4f2ed98168d8c734239e000b95cc4ddfeb925d836e48f90eebcb44",
+      "date": "2026-11-23",
+      "tag": "1_2_2",
+      "notes": "store/1.2.2/notes.md"
+    },
+    {
+      "version": "1.2.1",
+      "artifact": "https://github.com/Jahia/archive/releases/download/1_2_1/archive-1.2.1.jar",
+      "sha256": "a303793b7d76fa3154c59525cdfeaa5242bafed970b9151be29950f788cee787",
+      "date": "2026-11-19",
+      "tag": "1_2_1",
+      "notes": "store/1.2.1/notes.md"
+    },
+    {
+      "version": "1.2.0",
+      "artifact": "https://github.com/Jahia/archive/releases/download/1_2_0/archive-1.2.0.jar",
+      "sha256": "88ea4e73d4a4be8240e4aa4592d9229b12b54a1e91f8d7447d6a7292cb15991f",
+      "date": "2026-11-19",
+      "tag": "1_2_0",
+      "notes": "store/1.2.0/notes.md"
+    },
+    {
+      "version": "1.1.3",
+      "artifact": "https://github.com/Jahia/archive/releases/download/1_1_3/archive-1.1.3.jar",
+      "sha256": "6e7eea06346bc2541124457d07f793d67ef3400b943d0f002cabd69b8db953da",
+      "date": "2026-09-14",
+      "tag": "1_1_3",
+      "notes": "store/1.1.3/notes.md"
+    },
+    {
+      "version": "1.1.2",
+      "artifact": "https://github.com/Jahia/archive/releases/download/v1.1.2/archive-1.1.2.jar",
+      "sha256": "f51de3e2c82af487b0116140396d1b2855a0a3f371d5ac81806e98af5f201a41",
+      "date": "2026-08-07",
+      "tag": "v1.1.2",
+      "notes": "store/1.1.2/notes.md"
+    }
+  ]
+}
