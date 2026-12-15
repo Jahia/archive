@@ -5,6 +5,10 @@ All notable changes to the Archive Content extension will be documented in this 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.2.3
+
+* Fixed the Archive Manager, the archive and restore dialogs and the Archive Manager columns, which showed raw keys (`label.archiveManager.name`, `dialog.title.archive`, `button.cancel`…) instead of their labels on a standard Jahia 8.2 (seen on 8.2.1.0 and 8.2.3.7, with jContent 3.8): the only i18next its interface shares is 19, which cannot read flat keys holding dots. Labels showed only where another installed module shared a newer i18next. The translation files are now nested, a format every i18next version reads.
+
 ## 1.2.2
 
 * Fixed jContent's right-click and row menus, which stayed on grey placeholders wherever Archive Content or Restore Archive was not offered (most content, once the module was enabled on a site). The actions now hide the way jContent's own actions do, and the menus open at once.
