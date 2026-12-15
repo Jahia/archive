@@ -176,12 +176,15 @@ npm run webpack && mvn clean install jahia:deploy
 
 ```json
 {
-  "archive": {
-    "label": "Your Custom Label",
-    "dialog.title.archive": "Your Custom Title"
+  "dialog": {
+    "title": {
+      "archive": "Your Custom Title"
+    }
   }
 }
 ```
+
+Keep the keys nested: Jahia 8.2.1 to 8.2.3 run the UI on i18next 19, which does not read a flat `"dialog.title.archive"` key and shows the key itself.
 
 **Rebuild:**
 ```bash
