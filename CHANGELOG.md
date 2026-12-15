@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 1.2.3
 
-* Fixed the Archive Manager, the archive and restore dialogs and the Archive Manager columns, which showed raw keys (`label.archiveManager.name`, `dialog.title.archive`, `button.cancel`…) instead of their labels on Jahia versions whose interface runs on i18next 19 (Jahia 8.2.1.0 and 8.2.2.0 with their bundled jContent). The translation files are now nested, a format every i18next version reads.
+* Fixed the Archive Manager, the archive and restore dialogs and the Archive Manager columns, which showed raw keys (`label.archiveManager.name`, `dialog.title.archive`, `button.cancel`…) instead of their labels on a standard Jahia 8.2 (seen on 8.2.1.0 and 8.2.3.7, with jContent 3.8): the only i18next its interface shares is 19, which cannot read flat keys holding dots. Labels showed only where another installed module shared a newer i18next. The translation files are now nested, a format every i18next version reads.
 
 ## 1.2.2
 
