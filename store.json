@@ -7,6 +7,11 @@
   "author": "Jahia Solutions Group",
   "authorUrl": "https://www.jahia.com",
   "requiredVersion": "8.2.0.0",
+  "tabs": [
+    {"title": "Installation", "file": "store/installation.md"},
+    {"title": "Details", "file": "store/details.md"},
+    {"title": "Technical reference", "file": "store/technical-reference.md"}
+  ],
   "versions": [
     {
       "version": "1.2.2",
