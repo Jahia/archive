@@ -42,3 +42,6 @@ schema.graphql
 # Yarn Berry artifacts — this project is pinned to yarn 1 (see packageManager)
 .yarn/
 .yarnrc.yml
+
+# gql.tada output, written by `yarn gql:generate`
+/src/javascript/graphql-env.d.ts

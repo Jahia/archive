@@ -5,7 +5,7 @@ Get the Archive Content extension up and running in 5 minutes.
 ## Prerequisites
 
 - ✅ Jahia DX 8.2+ running locally or on dev server
-- ✅ Node.js 14+ installed
+- ✅ Node.js 22 installed
 - ✅ Maven 3.6+ installed
 - ✅ Access to Jahia with administrator privileges
 
@@ -142,7 +142,7 @@ mvn clean install jahia:deploy
 
 ### Change Archive Folder Name
 
-**File**: `src/javascript/ArchiveContent/utils/archiveUtils.js`
+**File**: `src/javascript/ArchiveContent/utils/archiveUtils.ts`
 
 ```javascript
 // Change from 'archive' to your preference
@@ -252,10 +252,12 @@ npm run lint:fix
 
 ### Add New GraphQL Query
 
-**1. Define query** (`src/javascript/ArchiveContent/graphql/queries.js`):
+**1. Define query** (`src/javascript/ArchiveContent/graphql/queries.ts`), with `graphql()` of gql.tada:
 
-```javascript
-export const MY_NEW_QUERY = `
+```ts
+import { graphql } from "gql.tada";
+
+export const MY_NEW_QUERY = graphql(`
   query MyQuery($param: String!) {
     jcr {
       nodeByPath(path: $param) {
@@ -263,55 +265,51 @@ export const MY_NEW_QUERY = `
       }
     }
   }
-`;
+`);
 ```
 
-**2. Use in service** (`src/javascript/ArchiveContent/services/ArchiveService.js`):
+**2. Use in service** (`src/javascript/ArchiveContent/services/ArchiveService.ts`): the result and
+the variables are typed from `schema.graphql`.
 
-```javascript
-import { MY_NEW_QUERY } from '../graphql/queries';
+```ts
+import { MY_NEW_QUERY } from "../graphql/queries";
 
-async myMethod(path) {
-    const data = await executeGraphQL(MY_NEW_QUERY, { param: path });
-    return data.jcr?.nodeByPath;
+async myMethod(path: string) {
+  const data = await executeGraphQL(MY_NEW_QUERY, { param: path });
+  return data.jcr?.nodeByPath;
 }
 ```
 
+`yarn typecheck` reports a field the schema lacks.
+
 ### Add New Dialog
 
-**1. Create component** (`src/javascript/ArchiveContent/components/MyDialog.jsx`):
+**1. Create component** (`src/javascript/ArchiveContent/dialogs/MyDialog.tsx`), with a Moonstone
+`Modal` as the archive and restore dialogs:
 
-```jsx
-import React from 'react';
-import { Dialog, DialogTitle, DialogContent, DialogActions, Button } from '@jahia/moonstone';
+```tsx
+import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from "@jahia/moonstone";
+import { useTranslation } from "react-i18next";
 
-export const MyDialog = ({ open, onClose }) => {
-    return (
-        <Dialog open={open} onClose={onClose}>
-            <DialogTitle>My Custom Dialog</DialogTitle>
-            <DialogContent>Content here</DialogContent>
-            <DialogActions>
-                <Button label="Close" onClick={onClose} />
-            </DialogActions>
-        </Dialog>
-    );
+export const MyDialog = ({ onClose }: { onClose: () => void }) => {
+  const { t } = useTranslation("archive");
+  return (
+    <Modal isOpen size="medium" onOpenChange={(open: boolean) => !open && onClose()}>
+      <ModalHeader title={t("archive:dialog.title.my")} />
+      <ModalBody>{t("archive:dialog.message.my")}</ModalBody>
+      <ModalFooter>
+        <Button label={t("archive:button.close")} onClick={onClose} />
+      </ModalFooter>
+    </Modal>
+  );
 };
 ```
 
-**2. Import and use**:
+**2. Open it from an action** through jContent's component renderer, as `ArchiveContentAction.tsx`
+does: a menu unmounts its items on click, and a dialog rendered by the action would close with it.
 
-```jsx
-import { MyDialog } from './MyDialog';
-
-// In your component
-const [dialogOpen, setDialogOpen] = useState(false);
-
-return (
-    <>
-        <Button onClick={() => setDialogOpen(true)} />
-        <MyDialog open={dialogOpen} onClose={() => setDialogOpen(false)} />
-    </>
-);
+```tsx
+componentRenderer.render?.("myDialog", MyDialog, { onClose: () => componentRenderer.destroy?.("myDialog") });
 ```
 
 ### Add New Node Property
@@ -323,7 +321,7 @@ return (
  - myNewProperty (string) indexed=no
 ```
 
-**2. Update mutation** (`src/javascript/ArchiveContent/graphql/mutations.js`):
+**2. Update mutation** (`src/javascript/ArchiveContent/graphql/mutations.ts`):
 
 ```graphql
 setMyProperty: setProperty(
