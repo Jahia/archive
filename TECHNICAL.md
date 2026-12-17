@@ -4,7 +4,7 @@
 
 - **Jahia DX**: 8.2.0.0 or higher
 - **Java**: 11+
-- **Node.js**: 14+ (for development)
+- **Node.js**: 22 (for development; the Maven build pins v22.21.0)
 - **Maven**: 3.6+ (for building)
 
 ## Installation
@@ -87,10 +87,10 @@ Add archive permissions to custom roles:
 
 **To Change**:
 
-Edit [archiveUtils.js](src/javascript/ArchiveContent/utils/archiveUtils.js):
+Edit [archiveUtils.ts](src/javascript/ArchiveContent/utils/archiveUtils.ts):
 
-```javascript
-export const ARCHIVE_FOLDER_NAME = 'your-custom-name';
+```ts
+export const ARCHIVE_FOLDER_NAME = "your-custom-name";
 ```
 
 **Important**: Change before first use. Existing archives won't migrate automatically.
@@ -254,7 +254,7 @@ Where its checks fail, an action hides itself through jContent's render prop
 (`<Render isVisible={false}/>`), never by returning `null`. A jContent menu shows its items once none
 is loading, and an item that rendered `Loading` and then nothing stays loading for good: in 1.2.0 and
 1.2.1 every right-click and row menu stayed on grey placeholders wherever an archive action was
-hidden. `actionsInMenus.spec.js` holds the rule (`yarn test`).
+hidden. `actionsInMenus.spec.ts` holds the rule (`yarn test`).
 
 ### Dialogs and notifications
 
@@ -290,6 +290,57 @@ line in English and French), so the table fits the 1176 px that a
 1280 px window leaves with jContent's navigation closed. A value longer than its column (a path, a
 long type name) is cut, and the cell's tooltip holds it whole. With the navigation open the table
 scrolls sideways, as jContent's own table does.
+
+## Front-end code
+
+The code is TypeScript with `strict: true`; Babel strips the types in the webpack build and
+`yarn typecheck` checks them. What the code relies on and no type says:
+
+- **The site, language and UI language come from jContent's store** (`jahia.reduxStore`).
+  `contextJsParameters.siteKey` is the site the server resolved for the request, `systemsite`
+  wherever sites share a server name.
+- **`descendants` stops at 5000 nodes** while still answering `hasNextPage: false`. A folder or a
+  subtree whose `nodesCount` is below its `totalCount` is refused (`tooLarge`), because a truncated
+  list could hide a published item.
+- **Jahia locks are not deep**: the items of an archived folder are locked one by one, in the same
+  request as the folder.
+- **The archive re-checks the publication** before it writes, rather than trusting the dialog: the
+  service is reachable without it.
+- **A multiple selection is archived one item at a time**: two archives at once would race to create
+  the year and month folders.
+- **A restore unlocks the archived subtree first**: a locked node cannot be moved out of the archive.
+  A failed move locks it again.
+
+### GraphQL
+
+Every operation with a fixed shape is written with `graphql()` of gql.tada and typed from
+`schema.graphql`; `executeGraphQL` prints it and posts it to `/modules/graphql` under the context
+path. Four operations are built at run time and stay strings with their result types written by
+hand: the publication check (one `aggregatedPublicationInfo` alias per site language) and the set
+mutations that mark, unmark, lock and unlock several nodes in one request (one `mutateNode` alias per
+node: one request is one JCR save, so the set changes whole or not at all). The shared fragments are
+declared `@_unmask`, so the code reads their fields where the query spreads them.
+
+The Archive Manager fragment (`ArchiveFields`) is spread into the `...node` placeholder of
+jContent's own query, whose operation declares `$displayLanguage`; a query that never spreads it
+would fail, so the fallback query of an older jContent carries the fields itself.
+
+### Types of what the host provides
+
+`@jahia/react-material` and `@jahia/jcontent` are not installed: jContent shares them at run time.
+`globals.d.ts` types the few functions the module uses from them, and the globals it reads
+(`jahia`, `contextJsParameters`, `CE_API`). The type file that `@jahia/data-helper` 1.0.12 ships for
+`useNodeChecks` exports nothing, so `data-helper.d.ts` declares the hook.
+
+### Lint and format
+
+`yarn lint` runs oxlint with the shared rules of `Jahia/jahia-dev` v1.1.0, loaded and checked by its
+sha256 from `oxlint.config.mts`, and the rules the SonarQube check of pull requests fails on: S3776
+(`sonarjs/cognitive-complexity`), S3358, S4624, S5852, S5869, S5850 through `eslint-plugin-sonarjs`,
+and S7781, S7758, S7780, S7755, S7763, S7778, S7776, S7764, S6479, S6819, S6845 and S6847 as native
+oxlint rules. A sonarjs rule that needs type information, such as S2871 (`sort()` without a compare
+function), does not run under oxlint: `sonar-gate` reports it before the push. dprint formats the files a change adds or modifies, with the shared `dprint.json` of
+`Jahia/jahia-dev` v1.1.0; untouched files keep their format.
 
 ## Database Schema
 

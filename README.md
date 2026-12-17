@@ -30,22 +30,23 @@ This extension provides a safe, controlled way to archive and restore unpublishe
 src/javascript/
 ├── ArchiveContent/
 │   ├── components/
-│   │   ├── ArchiveContentAction.jsx    # Archive action component
-│   │   └── RestoreArchiveAction.jsx    # Restore action component
+│   │   ├── ArchiveContentAction.tsx    # Archive action component
+│   │   └── RestoreArchiveAction.tsx    # Restore action component
+│   ├── dialogs/                        # Archive and restore dialogs (Moonstone)
 │   ├── services/
-│   │   └── ArchiveService.js           # Core business logic
+│   │   └── ArchiveService.ts           # Core business logic
 │   ├── graphql/
-│   │   ├── queries.js                  # GraphQL queries
-│   │   └── mutations.js                # GraphQL mutations
+│   │   ├── queries.ts                  # GraphQL queries (gql.tada)
+│   │   └── mutations.ts                # GraphQL mutations (gql.tada, and the built set mutations)
 │   ├── utils/
-│   │   └── archiveUtils.js             # Helper functions
-│   └── index.js                        # Entry point
-└── ArchiveManager/
-    ├── ArchiveManager.jsx                        # Archive Manager accordion
-    ├── ArchiveContentLayout.jsx                  # Custom content layout
-    ├── ArchivedNodesQueryHandler.js              # Query handler for archived nodes
-    ├── ArchivedNodesQueryHandler.gql-queries.js  # GraphQL query for archived nodes
-    └── registerArchiveManager.jsx                # Accordion + custom column registration
+│   │   └── archiveUtils.ts             # Helper functions
+│   └── index.ts                        # Entry point
+├── ArchiveManager/
+│   ├── ArchivedNodesQueryHandler.ts              # Query handler for archived nodes
+│   ├── ArchivedNodesQueryHandler.gql-queries.ts  # Fallback query for archived nodes
+│   └── registerArchiveManager.tsx                # Accordion + custom column registration
+├── globals.d.ts                        # Types of what jContent provides at run time
+└── data-helper.d.ts                    # Types of @jahia/data-helper's useNodeChecks
 
 src/main/resources/
 ├── META-INF/
@@ -285,10 +286,10 @@ or on its `contents` root. If an item is archived meanwhile, the dialog lists it
 
 Default: `Archives`, giving an archive root of `/sites/<siteKey>/Archives`.
 
-To customize, edit `ARCHIVE_FOLDER_NAME` in [archiveUtils.js](src/javascript/ArchiveContent/utils/archiveUtils.js#L8):
+To customize, edit `ARCHIVE_FOLDER_NAME` in [archiveUtils.ts](src/javascript/ArchiveContent/utils/archiveUtils.ts):
 
-```javascript
-export const ARCHIVE_FOLDER_NAME = 'Archives'; // Change to your preference
+```ts
+export const ARCHIVE_FOLDER_NAME = "Archives";
 ```
 
 The Archive Manager's root and the paths the Archive action is hidden on are derived from it.
@@ -326,24 +327,11 @@ The module provides pre-configured roles in [roles.xml](src/main/import/roles.xm
 
 These roles can be assigned to users through Jahia's administration interface or customized as needed.
 
-### Debug Logging
-
-Enable debug logs in development:
-
-```javascript
-// In archiveUtils.js, debugLog only outputs in development mode
-if (process.env.NODE_ENV === 'development') {
-    console.debug(`[ArchiveContent] ${message}`, data || '');
-}
-```
-
-Production builds automatically suppress debug logs.
-
 ## Development
 
 ### Prerequisites
 
-- Node.js 20 (the Maven build pins v20.18.0 via `frontend-maven-plugin`)
+- Node.js 22 (the Maven build pins v22.21.0 via `frontend-maven-plugin`)
 - Yarn 1.22 - the project is pinned with `packageManager` in `package.json`. A
   corepack-managed yarn honours that pin; do not add a `.yarnrc.yml`, which would make
   yarn treat this Berry-style and refuse the v1 lockfile.
@@ -364,8 +352,24 @@ yarn install --frozen-lockfile
 yarn build
 
 # Build the module (runs the frontend build too)
-mvn clean install
+mvn clean package
 ```
+
+### Front-end stack
+
+The front end follows the Jahia front-end baseline: TypeScript, gql.tada, Vitest, CSS modules,
+Moonstone, dprint and oxlint. It stays on webpack and app-shell 3, so the module keeps running on
+Jahia 8.2.0 and later; Vite would require app-shell 4 and Jahia 8.2.2.0.
+
+| Command | What it does |
+| -- | -- |
+| `yarn lint` | oxlint: the shared rules of `Jahia/jahia-dev` v1.1.0 and the SonarQube rules of the pull requests (`oxlint.config.mts`) |
+| `yarn typecheck` | Writes the gql.tada output, then `tsc --noEmit` with `strict: true` |
+| `yarn test` | Vitest |
+| `yarn format` | dprint, with the shared `dprint.json` of `Jahia/jahia-dev` v1.1.0. Format only the files a change adds or modifies: `yarn dprint fmt <files>` |
+
+`schema.graphql` is the GraphQL schema of a Jahia 8.2.3.7, introspected from `/modules/graphql`.
+Refresh it from a local Jahia when the module uses a field it lacks, then run `yarn typecheck`.
 
 ### Testing
 
@@ -427,7 +431,7 @@ ArchiveService.getCustomDestination = (nodeInfo) => {
 
 ### Additional Metadata
 
-Add more properties in [mutations.js](src/javascript/ArchiveContent/graphql/mutations.js):
+Add more properties in [mutations.ts](src/javascript/ArchiveContent/graphql/mutations.ts):
 
 ```graphql
 setCustomProperty: setProperty(
